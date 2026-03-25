@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --brand-coral: #FF6B4A; /* primary CTA, accents */
+  --brand-amber: #F5A623; /* warnings, 60-day stage */
+  --brand-green: #00C896; /* success, ready-to-reapply */
+  --brand-navy: #0F1F3D; /* primary text, dark surfaces */
+  --brand-cream: #FDF8F2; /* page background */
+  --brand-slate: #E8E4DD; /* card borders, dividers */
+  --brand-muted: #7A7468; /* secondary text */
+
+  /* Stage colors */
+  --stage-new: #6C63FF; /* Just declined */
+  --stage-30: #F5A623; /* 30-day nurture */
+  --stage-60: #FF6B4A; /* 60-day check-in */
+  --stage-ready: #00C896; /* Ready to re-apply */
+  --stage-won: #0F1F3D; /* Re-applied & funded */
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+}
+
+body {
+  background: var(--brand-cream);
+  color: var(--brand-navy);
+  font-family: var(--font-body);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-enter {
+  animation: fadeUp 600ms ease forwards;
+  opacity: 0;
+}
