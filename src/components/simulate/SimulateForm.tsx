@@ -275,10 +275,10 @@ export default function SimulateForm() {
             <div className="mt-6 flex flex-col gap-3">
               <div className="rounded-2xl border border-[rgba(108,99,255,0.2)] bg-[rgba(108,99,255,0.04)] p-4">
                 <p className="text-xs font-semibold text-[var(--brand-muted)] uppercase tracking-wide mb-2">
-                  Qualify with Maya (AI voice)
+                  Qualify with Bethany (AI voice)
                 </p>
                 <p className="text-sm text-[var(--brand-muted)] mb-3">
-                  Talk to Maya live — she will ask about{" "}
+                  Talk to Bethany live — she will ask about{" "}
                   <strong className="text-[var(--brand-navy)]">{businessName}</strong>&apos;s
                   revenue, credit, and time in business to assess lending eligibility.
                 </p>

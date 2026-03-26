@@ -137,6 +137,10 @@ export default function PipelineBoard({
     setItems(applicants);
   }, [applicants]);
 
+  function handleDelete(id: string) {
+    setItems((prev) => prev.filter((a) => a.id !== id));
+  }
+
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 6 },
@@ -211,6 +215,7 @@ export default function PipelineBoard({
                     applicant={a}
                     index={idx}
                     enableLiveApi={enableLiveApi}
+                    onDelete={handleDelete}
                   />
                 ))}
               </SortableContext>

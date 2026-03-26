@@ -1,14 +1,15 @@
 "use client";
 
 import * as React from "react";
-import Vapi from "@vapi-ai/web";
 import { toast } from "sonner";
+import { getVapiInstance } from "@/lib/vapiSingleton";
 
 type Status = "idle" | "connecting" | "connected";
 
 type Props = {
   applicantId: string;
   businessName: string;
+  contactName?: string | null;
   declineReason?: string;
   monthlyRevenue?: number | null;
   creditScore?: number | null;
@@ -16,54 +17,129 @@ type Props = {
   className?: string;
 };
 
-const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY;
 const ASSISTANT_ID = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID;
 
 export default function VapiCallButton({
   applicantId,
   businessName,
+  contactName,
   declineReason,
   monthlyRevenue,
   creditScore,
   timeInBusiness,
   className,
 }: Props) {
-  const vapiRef = React.useRef<Vapi | null>(null);
   const [status, setStatus] = React.useState<Status>("idle");
   const [isSpeaking, setIsSpeaking] = React.useState(false);
   const [volume, setVolume] = React.useState(0);
 
+  // Track whether THIS button started the active call.
+  // Important: only cleared in onEndOfCallReport (not in onEnd) to avoid a race
+  // where call-end fires before end-of-call-report.
+  const isActiveRef = React.useRef(false);
+  const endTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
   React.useEffect(() => {
-    if (!PUBLIC_KEY) return;
-    const vapi = new Vapi(PUBLIC_KEY);
-    vapiRef.current = vapi;
-    vapi.on("call-start", () => setStatus("connected"));
-    vapi.on("call-end", () => {
+    const vapi = getVapiInstance();
+    if (!vapi) return;
+
+    function onStart() { setStatus("connected"); }
+    function onEnd() {
       setStatus("idle");
       setIsSpeaking(false);
       setVolume(0);
-    });
-    vapi.on("speech-start", () => setIsSpeaking(true));
-    vapi.on("speech-end", () => setIsSpeaking(false));
-    vapi.on("volume-level", (v: number) => setVolume(v));
-    vapi.on("error", (e: unknown) => {
+      // Don't clear isActiveRef here — end-of-call-report fires around the same
+      // time and needs it. Clear after a short grace period as a safety fallback.
+      endTimerRef.current = setTimeout(() => {
+        isActiveRef.current = false;
+      }, 3000);
+    }
+    function onSpeechStart() { setIsSpeaking(true); }
+    function onSpeechEnd() { setIsSpeaking(false); }
+    function onVolume(v: number) { setVolume(v); }
+    function onError(e: unknown) {
       console.error("Vapi error", e);
-      toast.error("Call failed — check console for details.");
+      const msg =
+        e && typeof e === "object" && "message" in e
+          ? String((e as { message: unknown }).message)
+          : "Call failed. Check mic permissions.";
+      toast.error(msg);
       setStatus("idle");
-    });
-    return () => {
-      try { vapi.stop(); } catch {}
-    };
-  }, []);
+      isActiveRef.current = false;
+    }
+    function onEndOfCallReport(report: unknown) {
+      // Only save if this button started the call
+      if (!isActiveRef.current) return;
+      // Clear immediately so we don't double-save
+      isActiveRef.current = false;
+      if (endTimerRef.current) clearTimeout(endTimerRef.current);
 
-  if (!PUBLIC_KEY || !ASSISTANT_ID) {
+      const r = report as Record<string, unknown> | null;
+      // Vapi SDK ≥ 2.x puts structured data inside r.analysis.structuredData;
+      // older builds expose it directly on r.structuredData — check both.
+      const analysis = r?.analysis as Record<string, unknown> | undefined;
+      const structuredData =
+        (analysis?.structuredData ?? r?.structuredData) as Record<string, unknown> | undefined;
+      const summaryText =
+        typeof r?.summary === "string"
+          ? r.summary
+          : typeof analysis?.summary === "string"
+            ? analysis.summary
+            : undefined;
+      const payload = {
+        applicant_id: applicantId,
+        vapi_call_id: typeof r?.callId === "string" ? r.callId : undefined,
+        transcript: typeof r?.transcript === "string" ? r.transcript : undefined,
+        summary: summaryText,
+        structured: structuredData,
+        ended_reason: typeof r?.endedReason === "string" ? r.endedReason : undefined,
+      };
+
+      // Dispatch immediately so the UI shows the summary without waiting for DB
+      window.dispatchEvent(new CustomEvent("vapi-call-ended", { detail: { ...payload } }));
+
+      void fetch("/api/vapi/call-summary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+        .then(() => {
+          // Trigger a server refresh to sync persisted data
+          window.dispatchEvent(new CustomEvent("vapi-call-saved", { detail: { applicant_id: applicantId } }));
+        })
+        .catch(() => {/* silent — non-critical */});
+    }
+
+    vapi.on("call-start", onStart);
+    vapi.on("call-end", onEnd);
+    vapi.on("speech-start", onSpeechStart);
+    vapi.on("speech-end", onSpeechEnd);
+    vapi.on("volume-level", onVolume);
+    vapi.on("error", onError);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (vapi as any).on("end-of-call-report", onEndOfCallReport);
+
+    return () => {
+      vapi.off("call-start", onStart);
+      vapi.off("call-end", onEnd);
+      vapi.off("speech-start", onSpeechStart);
+      vapi.off("speech-end", onSpeechEnd);
+      vapi.off("volume-level", onVolume);
+      vapi.off("error", onError);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (vapi as any).off("end-of-call-report", onEndOfCallReport);
+      if (endTimerRef.current) clearTimeout(endTimerRef.current);
+    };
+  }, [applicantId]);
+
+  if (!process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY || !ASSISTANT_ID) {
     return (
       <button
         disabled
         title="Set NEXT_PUBLIC_VAPI_PUBLIC_KEY and NEXT_PUBLIC_VAPI_ASSISTANT_ID in .env.local"
         className={className ?? defaultClass("idle")}
       >
-        <PhoneIcon /> Call with Vapi
+        <PhoneIcon /> Call with Bethany
       </button>
     );
   }
@@ -73,32 +149,36 @@ export default function VapiCallButton({
   const pulseScale = isConnected ? 1 + Math.min(volume * 0.5, 0.3) : 1;
 
   function handleClick() {
-    if (!vapiRef.current) return;
+    const vapi = getVapiInstance();
+    if (!vapi) return;
+
     if (isConnected || isConnecting) {
-      vapiRef.current.stop();
+      vapi.stop();
       setStatus("idle");
+      isActiveRef.current = false;
     } else {
       setStatus("connecting");
+      isActiveRef.current = true;
+
       const variables: Record<string, string | number | boolean> = {
         business_name: businessName,
         applicant_id: applicantId,
       };
+      if (contactName) variables.contact_name = contactName;
       if (declineReason) variables.decline_reason = declineReason;
       if (monthlyRevenue != null) variables.monthly_revenue = monthlyRevenue;
       if (creditScore != null) variables.credit_score = creditScore;
       if (timeInBusiness != null) variables.time_in_business = timeInBusiness;
 
-      vapiRef.current.start(ASSISTANT_ID!, {
-        variableValues: variables,
-      });
+      vapi.start(ASSISTANT_ID!, { variableValues: variables });
     }
   }
 
   const label = isConnecting
     ? "Connecting…"
     : isConnected
-      ? isSpeaking ? "Maya speaking…" : "End call"
-      : "Call with Vapi";
+      ? isSpeaking ? "Bethany speaking…" : "End call"
+      : "Call with Bethany";
 
   return (
     <button

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 import { Toaster } from "sonner";
+import { BarChart2, Users } from "lucide-react";
 
 type NavItem = {
   href: string;
@@ -106,6 +107,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       label: "Applicants",
       icon: <IconApplicants className="h-5 w-5" />,
       isActive: (p) => p === "/applicants" || p.startsWith("/applicants/"),
+    },
+    {
+      href: "/analytics",
+      label: "Analytics",
+      icon: <BarChart2 size={20} />,
+      isActive: (p) => p === "/analytics" || p.startsWith("/analytics/"),
+    },
+    {
+      href: "/crm",
+      label: "CRM",
+      icon: <Users size={20} />,
+      isActive: (p) => p === "/crm" || p.startsWith("/crm/"),
     },
     {
       href: "/simulate",
