@@ -2,16 +2,21 @@
 
 import {
   BarChart, Bar, XAxis, YAxis, Cell,
-  LabelList, ResponsiveContainer, Tooltip, type TooltipProps,
+  LabelList, ResponsiveContainer, Tooltip,
 } from "recharts";
 import type { PipelineCount } from "@/lib/analytics-seed";
 
-function CustomTooltip({ active, payload }: TooltipProps<number, string>) {
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: Array<{ dataKey?: string; color?: string; name?: string; value?: number; payload?: { stage?: string } }>;
+}
+
+function CustomTooltip({ active, payload }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   const d = payload[0];
   return (
     <div className="rounded-xl border border-[var(--brand-slate)] bg-white px-3 py-2 shadow-lg text-sm">
-      <span className="font-semibold text-[var(--brand-navy)]">{d.payload.stage}: </span>
+      <span className="font-semibold text-[var(--brand-navy)]">{d.payload?.stage}: </span>
       <span className="text-[var(--brand-muted)]">{d.value} applicants</span>
     </div>
   );
@@ -40,7 +45,7 @@ export default function PipelineFunnelChart({ data }: { data: PipelineCount[] })
             <LabelList
               dataKey="count"
               position="right"
-              formatter={(v: number) => `${v}`}
+              formatter={(v) => `${v}`}
               style={{ fontSize: 12, fontWeight: 600, fill: "#0F1F3D" }}
             />
           </Bar>

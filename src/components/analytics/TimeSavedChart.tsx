@@ -2,11 +2,17 @@
 
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ReferenceLine, ResponsiveContainer, type TooltipProps,
+  ReferenceLine, ResponsiveContainer,
 } from "recharts";
 import type { TimeSavedRow } from "@/lib/analytics-seed";
 
-function CustomTooltip({ active, payload, label }: TooltipProps<number, string>) {
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: Array<{ dataKey?: string; color?: string; name?: string; value?: number }>;
+  label?: string;
+}
+
+function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-xl border border-[var(--brand-slate)] bg-white px-4 py-3 shadow-lg text-sm">

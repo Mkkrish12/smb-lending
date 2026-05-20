@@ -2,16 +2,22 @@
 
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, type TooltipProps,
+  Tooltip, ResponsiveContainer,
 } from "recharts";
 import type { CACRow } from "@/lib/analytics-seed";
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: Array<{ dataKey?: string; color?: string; name?: string; value?: number }>;
+  label?: string;
+}
 
 function fmt(v: number) {
   if (v >= 1000) return `$${(v / 1000).toFixed(0)}k`;
   return `$${v}`;
 }
 
-function CustomTooltip({ active, payload, label }: TooltipProps<number, string>) {
+function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-xl border border-[var(--brand-slate)] bg-white px-4 py-3 shadow-lg text-sm">
