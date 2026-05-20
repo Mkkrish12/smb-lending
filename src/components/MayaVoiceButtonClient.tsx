@@ -2,6 +2,13 @@
 
 import dynamic from "next/dynamic";
 
+type MayaVoiceButtonProps = {
+  assistantOverrides?: {
+    variableValues?: Record<string, string | number | boolean>;
+    firstMessage?: string;
+  };
+};
+
 const MayaVoiceButton = dynamic(() => import("./MayaVoiceButton"), {
   ssr: false,
   loading: () => (
@@ -14,8 +21,6 @@ const MayaVoiceButton = dynamic(() => import("./MayaVoiceButton"), {
   ),
 });
 
-export default function MayaVoiceButtonClient(
-  props: Parameters<typeof MayaVoiceButton>[0]
-) {
+export default function MayaVoiceButtonClient(props: MayaVoiceButtonProps) {
   return <MayaVoiceButton {...props} />;
 }

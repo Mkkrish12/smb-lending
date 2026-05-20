@@ -1,16 +1,19 @@
 "use client";
 
-import { useState } from "react";
 import {
   PieChart, Pie, Cell, Tooltip, ResponsiveContainer,
-  type TooltipProps,
 } from "recharts";
 import type { DeclineReason } from "@/lib/analytics-seed";
 
-function CustomTooltip({ active, payload }: TooltipProps<number, string>) {
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: Array<{ dataKey?: string; color?: string; name?: string; value?: number; payload?: { total: number } }>;
+}
+
+function CustomTooltip({ active, payload }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   const d = payload[0];
-  const total = (d.payload as { total: number }).total;
+  const total = d.payload?.total ?? 1;
   return (
     <div className="rounded-xl border border-[var(--brand-slate)] bg-white px-3 py-2 shadow-lg text-sm">
       <div className="font-semibold text-[var(--brand-navy)]">{d.name}</div>
@@ -22,7 +25,6 @@ function CustomTooltip({ active, payload }: TooltipProps<number, string>) {
 }
 
 export default function DeclineReasonDonut({ data }: { data: DeclineReason[] }) {
-  const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const total = data.reduce((s, d) => s + d.count, 0);
   const enriched = data.map((d) => ({ ...d, total }));
 
@@ -43,15 +45,12 @@ export default function DeclineReasonDonut({ data }: { data: DeclineReason[] }) 
                 innerRadius={70} outerRadius={105}
                 dataKey="count" nameKey="reason"
                 isAnimationActive animationDuration={700} animationEasing="ease-out"
-                onMouseEnter={(_, i) => setActiveIdx(i)}
-                onMouseLeave={() => setActiveIdx(null)}
               >
-                {enriched.map((entry, i) => (
+                {enriched.map((entry) => (
                   <Cell
                     key={entry.reason}
                     fill={entry.color}
                     opacity={entry.color === "#E8E4DD" ? 1 : 0.85}
-                    outerRadius={activeIdx === i ? 112 : 105}
                   />
                 ))}
               </Pie>
