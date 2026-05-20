@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 import { Toaster } from "sonner";
+import { BarChart2, Users, MonitorPlay } from "lucide-react";
 
 type NavItem = {
   href: string;
@@ -52,27 +53,6 @@ function IconApplicants(props: { className?: string }) {
   );
 }
 
-function IconSimulate(props: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={props.className}
-      aria-hidden="true"
-    >
-      <path d="M4 19V5" />
-      <path d="M4 5h16" />
-      <path d="M10 10h10" />
-      <path d="M10 15h10" />
-      <path d="M7 10l3 3-3 3" />
-    </svg>
-  );
-}
-
 function IconSettings(props: { className?: string }) {
   return (
     <svg
@@ -108,10 +88,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       isActive: (p) => p === "/applicants" || p.startsWith("/applicants/"),
     },
     {
-      href: "/simulate",
-      label: "Simulate",
-      icon: <IconSimulate className="h-5 w-5" />,
-      isActive: (p) => p === "/simulate" || p.startsWith("/simulate/"),
+      href: "/analytics",
+      label: "Analytics",
+      icon: <BarChart2 size={20} />,
+      isActive: (p) => p === "/analytics" || p.startsWith("/analytics/"),
+    },
+    {
+      href: "/crm",
+      label: "CRM",
+      icon: <Users size={20} />,
+      isActive: (p) => p === "/crm" || p.startsWith("/crm/"),
+    },
+    {
+      href: "/simulation",
+      label: "Simulation",
+      icon: <MonitorPlay size={20} />,
+      isActive: (p) => p === "/simulation" || p.startsWith("/simulation/"),
     },
     {
       href: "/settings",
@@ -131,9 +123,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <div
             className="h-10 w-10 rounded-xl flex items-center justify-center font-display font-bold text-[var(--brand-navy)]"
             style={{ background: "var(--brand-coral)" }}
-            aria-label="Fundwell"
+            aria-label="Lemuria"
           >
-            FW
+            LM
           </div>
         </div>
 

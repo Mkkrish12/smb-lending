@@ -11,7 +11,6 @@ import {
   type ContactEventRow,
 } from "@/lib/applicantQueries";
 import { isSupabaseConfigured } from "@/lib/env";
-import { vapiConfiguredForCalls } from "@/lib/vapiAuth";
 import { getApplicantById } from "@/lib/seed";
 import type { Applicant } from "@/lib/types";
 
@@ -84,9 +83,14 @@ export default async function ApplicantDetailPage({
         <div className="lg:col-span-2 space-y-4">
           <ApplicantContactPhonePanel
             applicantId={applicant.id}
+            businessName={applicant.business_name}
+            contactName={applicant.contact_name}
+            declineReason={applicant.decline_reason}
+            monthlyRevenue={applicant.monthly_revenue}
+            creditScore={applicant.credit_score}
+            timeInBusiness={applicant.time_in_business}
             initialPhone={applicant.decline_details?.contact_phone}
             enableLiveApi={live}
-            vapiOutboundEnabled={vapiConfiguredForCalls()}
           />
           <ConversationFeed
             applicantId={applicant.id}

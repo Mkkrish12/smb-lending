@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Vapi from "@vapi-ai/web";
+import { useEffect, useState } from "react";
+import { getVapiInstance } from "@/lib/vapiSingleton";
 
 type Status = "idle" | "connecting" | "connected" | "error";
 
@@ -13,42 +13,45 @@ export default function MayaVoiceButton({
     firstMessage?: string;
   };
 }) {
-  const vapiRef = useRef<Vapi | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [volume, setVolume] = useState(0);
 
   useEffect(() => {
-    const key = process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY;
-    if (!key) return;
+    const vapi = getVapiInstance();
+    if (!vapi) return;
 
-    const vapi = new Vapi(key);
-    vapiRef.current = vapi;
-
-    vapi.on("call-start", () => setStatus("connected"));
-    vapi.on("call-end", () => {
-      setStatus("idle");
-      setIsSpeaking(false);
-      setVolume(0);
-    });
-    vapi.on("speech-start", () => setIsSpeaking(true));
-    vapi.on("speech-end", () => setIsSpeaking(false));
-    vapi.on("volume-level", (v: number) => setVolume(v));
-    vapi.on("error", (e: unknown) => {
-      console.error("Maya error:", e);
+    function onStart() { setStatus("connected"); }
+    function onEnd() { setStatus("idle"); setIsSpeaking(false); setVolume(0); }
+    function onSpeechStart() { setIsSpeaking(true); }
+    function onSpeechEnd() { setIsSpeaking(false); }
+    function onVolume(v: number) { setVolume(v); }
+    function onError(e: unknown) {
+      console.error("Bethany error:", e);
       setStatus("error");
-    });
+    }
+
+    vapi.on("call-start", onStart);
+    vapi.on("call-end", onEnd);
+    vapi.on("speech-start", onSpeechStart);
+    vapi.on("speech-end", onSpeechEnd);
+    vapi.on("volume-level", onVolume);
+    vapi.on("error", onError);
 
     return () => {
-      try {
-        vapi.stop();
-      } catch {}
+      vapi.off("call-start", onStart);
+      vapi.off("call-end", onEnd);
+      vapi.off("speech-start", onSpeechStart);
+      vapi.off("speech-end", onSpeechEnd);
+      vapi.off("volume-level", onVolume);
+      vapi.off("error", onError);
     };
   }, []);
 
   const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID;
+  const vapi = getVapiInstance();
 
-  if (!process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY || !assistantId) {
+  if (!vapi || !assistantId) {
     return (
       <button
         disabled
@@ -56,7 +59,7 @@ export default function MayaVoiceButton({
         title="Set NEXT_PUBLIC_VAPI_PUBLIC_KEY and NEXT_PUBLIC_VAPI_ASSISTANT_ID in .env.local"
       >
         <MicIcon />
-        Talk to Maya
+        Talk to Bethany
       </button>
     );
   }
@@ -66,13 +69,14 @@ export default function MayaVoiceButton({
   const isError = status === "error";
 
   function handleClick() {
-    if (!vapiRef.current) return;
+    const v = getVapiInstance();
+    if (!v) return;
     if (isConnected || isConnecting) {
-      vapiRef.current.stop();
+      v.stop();
       setStatus("idle");
     } else {
       setStatus("connecting");
-      vapiRef.current.start(assistantId!, assistantOverrides ?? undefined);
+      v.start(assistantId!, assistantOverrides ?? undefined);
     }
   }
 
@@ -104,16 +108,16 @@ export default function MayaVoiceButton({
           ? "Connecting…"
           : isConnected
             ? isSpeaking
-              ? "Maya is speaking…"
+              ? "Bethany is speaking…"
               : "End call"
             : isError
               ? "Error — reload"
-              : "Talk to Maya"}
+              : "Talk to Bethany"}
       </button>
 
       {isConnected && (
         <p className="text-xs text-[var(--brand-muted)] pl-1">
-          Maya is live — speak naturally about the lead&apos;s situation.
+          Bethany is live — speak naturally about the lead&apos;s situation.
         </p>
       )}
     </div>

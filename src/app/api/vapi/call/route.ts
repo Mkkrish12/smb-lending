@@ -68,11 +68,67 @@ export async function POST(req: Request) {
   const assistantId = process.env.VAPI_ASSISTANT_ID!.trim();
   const phoneNumberId = process.env.VAPI_PHONE_NUMBER_ID!.trim();
 
+  // Capture narrowed non-null reference so closures see the correct type
+  const app = applicant;
+
+  // ── Context helpers ────────────────────────────────────────────────────────
+
+  function buildImprovementPlan(): string {
+    const plan = app.improvement_plan;
+    if (!plan) {
+      return "Focus on building consistent monthly revenue and maintaining clean bank statements for 90 days before reapplying.";
+    }
+    if (Array.isArray(plan.steps) && plan.steps.length > 0) {
+      return plan.steps.map((s) => `- ${s.title}: ${s.detail}`).join("\n");
+    }
+    if (plan.product_bucket) return plan.product_bucket;
+    return "Focus on building consistent monthly revenue and maintaining clean bank statements for 90 days before reapplying.";
+  }
+
+  function buildDeclineReason(): string {
+    if (app.decline_reason) return app.decline_reason;
+    const details = app.decline_details as Record<string, unknown> | null | undefined;
+    if (!details) return "insufficient financial profile at time of application";
+    const flags = details.flags as Array<{ note: string }> | undefined;
+    if (flags?.length) return flags.map((f) => f.note).join("; ");
+    return "insufficient financial profile at time of application";
+  }
+
+  // Cast decline_details to a loose map so we can read fields not in the strict type
+  const rawDetails = (app.decline_details ?? {}) as Record<string, unknown>;
+
+  const context = {
+    contact_name: app.contact_name || "there",
+    business_name: app.business_name,
+    decline_reason: buildDeclineReason(),
+    monthly_revenue: app.monthly_revenue
+      ? `$${Number(app.monthly_revenue).toLocaleString()} per month`
+      : "not provided",
+    loan_amount: app.loan_amount
+      ? `$${Number(app.loan_amount).toLocaleString()}`
+      : "not provided",
+    time_in_business: app.time_in_business
+      ? `${app.time_in_business} months`
+      : "not provided",
+    existing_debt:
+      typeof rawDetails.existing_debt === "number"
+        ? `$${Number(rawDetails.existing_debt).toLocaleString()}`
+        : typeof rawDetails.existing_debt === "string"
+          ? rawDetails.existing_debt
+          : "not provided",
+    credit_score: app.credit_score ? String(app.credit_score) : "not provided",
+    risk_score: app.readiness_score ? String(app.readiness_score) : "not scored",
+    risk_tier:
+      typeof rawDetails.risk_tier === "string" ? rawDetails.risk_tier : "unrated",
+    improvement_plan: buildImprovementPlan(),
+  };
+
   try {
     const call = await createOutboundCall({
       assistantId,
       phoneNumberId,
       customerE164,
+      context,
       metadata: {
         applicant_id,
         business_name: applicant.business_name,

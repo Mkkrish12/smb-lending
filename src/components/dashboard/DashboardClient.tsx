@@ -8,7 +8,7 @@ import { toast } from "sonner";
 
 type ApiApplicantsResponse = {
   applicants: Applicant[];
-  source: "supabase" | "seed";
+  source: "supabase";
 };
 
 function isSameMonth(a: string | null | undefined) {
@@ -20,7 +20,7 @@ function isSameMonth(a: string | null | undefined) {
 
 export default function DashboardClient() {
   const [applicants, setApplicants] = React.useState<Applicant[]>([]);
-  const [source, setSource] = React.useState<"supabase" | "seed" | null>(null);
+  const [source, setSource] = React.useState<"supabase" | null>(null);
   const [loading, setLoading] = React.useState(true);
 
   const load = React.useCallback(async () => {
@@ -60,7 +60,7 @@ export default function DashboardClient() {
   );
 
   const totalInPipeline = applicants.length;
-  const readyToReapply = applicants.filter((a) => a.stage === "ready").length;
+  const readyToReapply = applicants.filter((a) => a.stage === "ready" || a.stage === "advanced").length;
   const avgDaysToReadyVals = applicants
     .map((a) => a.readyInDays)
     .filter((n): n is number => typeof n === "number");
@@ -68,7 +68,7 @@ export default function DashboardClient() {
     ? Math.round(avgDaysToReadyVals.reduce((s, v) => s + v, 0) / avgDaysToReadyVals.length)
     : 0;
   const refundedThisMonth = applicants.filter(
-    (a) => a.stage === "won" && isSameMonth(a.refundedAt ?? undefined)
+    (a) => (a.stage === "won" || a.stage === "recovered") && isSameMonth(a.refundedAt ?? undefined)
   ).length;
 
   return (
@@ -76,7 +76,7 @@ export default function DashboardClient() {
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-4xl font-bold tracking-tight">
-            Fundwell Recovery
+            Lemuria Recovery
           </h1>
           <div className="mt-2 text-sm text-[var(--brand-muted)]">
             A warm, stage-by-stage pipeline for turning declines into funded wins.
@@ -84,10 +84,10 @@ export default function DashboardClient() {
         </div>
         <div className="text-right">
           <div className="text-xs font-semibold text-[var(--brand-muted)]">
-            {source === "supabase" ? "Live data" : "Demo data"}
+            Live data
           </div>
           <div className="mt-1 text-sm font-semibold text-[var(--brand-navy)]">
-            {source === "supabase" ? "Supabase pipeline" : "Seeded pipeline view"}
+            Supabase pipeline
           </div>
         </div>
       </div>

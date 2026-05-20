@@ -14,7 +14,7 @@ const fontBody = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Fundwell Recovery",
+  title: "Lemuria Recovery",
   description: "Turn declined applicants into future customers.",
 };
 

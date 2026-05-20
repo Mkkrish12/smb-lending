@@ -1,10 +1,10 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Fundwell Recovery
+## Lemuria Recovery
 
 - Copy `.env.example` to `.env.local` and fill in keys.
-- **Demo mode (no Supabase):** the dashboard uses seeded data from `src/lib/seed.ts`. `/simulate` and API persistence require Supabase.
-- **Live mode:** run `supabase/schema.sql` in the Supabase SQL editor, then set `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. The dashboard and `/simulate` read/write via API routes.
+- **Demo mode (no Supabase):** the dashboard uses seeded data from `src/lib/seed.ts`. `/simulation` and API persistence require Supabase.
+- **Live mode:** run `supabase/schema.sql` in the Supabase SQL editor, then set `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. The dashboard and `/simulation` read/write via API routes.
 - **Recovery agent:** set `OPENAI_API_KEY` (optional). Without it, the API returns a deterministic template message.
 
 ### Vapi (outbound voice + eligibility tool)
@@ -21,7 +21,7 @@ Configure these in `.env.local` (see `.env.example`):
 - `POST /api/tools/eligibility` — function-tool URL; body with lending fields or `applicant_id` to load from Supabase; returns readiness / eligible JSON.
 - `POST /api/webhooks/vapi` — server URL for call events; logs to `contact_events` when `applicant_id` appears in payload metadata.
 
-Point your assistant’s tool server and server webhook at your deployed base URL (or ngrok in dev). Store each lead’s phone under **contact phone** on the applicant detail page or in **simulate** (`contact_phone` → `decline_details`).
+Point your assistant’s tool server and server webhook at your deployed base URL (or ngrok in dev). Store each lead’s phone under **contact phone** on the applicant detail page or in **simulation** (`contact_phone` → `decline_details`).
 
 ## Getting Started
 

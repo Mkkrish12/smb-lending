@@ -6,6 +6,14 @@ function isoDaysAgo(days: number) {
 
 function stageOrder(stage: ApplicantStage): number {
   switch (stage) {
+    case "new":
+      return 0;
+    case "advanced":
+      return 3;
+    case "needs_info":
+      return 1;
+    case "hold":
+      return 2;
     case "declined":
       return 0;
     case "nurture_30":
@@ -14,8 +22,14 @@ function stageOrder(stage: ApplicantStage): number {
       return 2;
     case "ready":
       return 3;
+    case "recovered":
+      return 4;
     case "won":
       return 4;
+    case "closed_lost":
+      return 5;
+    default:
+      return 0;
   }
 }
 

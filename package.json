@@ -1,5 +1,5 @@
 {
-  "name": "fundwell-recovery",
+  "name": "lemuria-recovery",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -16,10 +16,12 @@
     "@supabase/supabase-js": "^2.99.3",
     "@vapi-ai/web": "^2.5.2",
     "clsx": "^2.1.1",
+    "lucide-react": "^1.7.0",
     "next": "16.2.0",
     "openai": "^6.32.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "recharts": "^3.8.1",
     "resend": "^6.9.4",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.5.0"

@@ -1,4 +1,4 @@
--- Fundwell Recovery — run in Supabase SQL editor
+-- Lemuria Recovery — run in Supabase SQL editor
 -- Demo: disable RLS or use service role from Next.js API only (recommended).
 
 create table if not exists declined_applicants (

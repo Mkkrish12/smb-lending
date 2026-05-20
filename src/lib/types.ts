@@ -1,4 +1,15 @@
-export type ApplicantStage = "declined" | "nurture_30" | "nurture_60" | "ready" | "won";
+export type ApplicantStage =
+  | "new"
+  | "advanced"
+  | "needs_info"
+  | "hold"
+  | "declined"
+  | "nurture_30"
+  | "nurture_60"
+  | "ready"
+  | "recovered"
+  | "won"
+  | "closed_lost";
 
 export type ImprovementPlanStored = {
   steps: Array<{ title: string; detail: string; icon_hint?: string }>;

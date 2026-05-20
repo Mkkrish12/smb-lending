@@ -50,3 +50,18 @@ body {
   animation: fadeUp 600ms ease forwards;
   opacity: 0;
 }
+
+/* Pipeline column scrollbars */
+.pipeline-column-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.pipeline-column-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.pipeline-column-scroll::-webkit-scrollbar-thumb {
+  background: var(--brand-slate);
+  border-radius: 2px;
+}
+.pipeline-column-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--brand-muted);
+}

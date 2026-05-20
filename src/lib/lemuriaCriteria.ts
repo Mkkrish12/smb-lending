@@ -1,5 +1,5 @@
 /**
- * Fundwell-style bands (soft ranges — agent copy should never imply a single hard cutoff
+ * Lemuria-style bands (soft ranges — agent copy should never imply a single hard cutoff
  * unless it matches these documented bands).
  */
 
@@ -11,7 +11,7 @@ export const CREDIT_TARGET_SOFT_SHORT_TERM = 525;
 /** Line-of-credit–style typical minimum (often ~550+). */
 export const CREDIT_TARGET_SOFT_LOC = 550;
 
-/** Revenue-based financing — treat soft minimum ~500 (typo "50 Worship" in spec). */
+/** Revenue-based financing — treat soft minimum ~500. */
 export const CREDIT_TARGET_SOFT_RBF = 500;
 
 /** Many partners accept 6–12 months; use 12 as a common readiness bar. */

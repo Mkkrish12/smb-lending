@@ -5,11 +5,17 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import type { ApplicantStage, DeclineDetailsStored } from "@/lib/types";
 
 const STAGES: ApplicantStage[] = [
+  "new",
+  "advanced",
+  "needs_info",
+  "hold",
   "declined",
   "nurture_30",
   "nurture_60",
   "ready",
+  "recovered",
   "won",
+  "closed_lost",
 ];
 
 export async function GET(
@@ -128,6 +134,28 @@ export async function PATCH(
           }
         : {}),
     });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Unknown error";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  _req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const { id } = await context.params;
+  const supa = getSupabaseAdmin();
+  if (!supa) {
+    return NextResponse.json({ error: "Supabase is not configured." }, { status: 503 });
+  }
+
+  try {
+    // Delete contact events first (foreign key), then the applicant
+    await supa.from("contact_events").delete().eq("applicant_id", id);
+    const { error } = await supa.from("declined_applicants").delete().eq("id", id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ success: true });
   } catch (e) {
     const message = e instanceof Error ? e.message : "Unknown error";
     return NextResponse.json({ error: message }, { status: 500 });
