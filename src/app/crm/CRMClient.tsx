@@ -53,7 +53,7 @@ export default function CRMClient({ leads }: Props) {
         </div>
         <button
           type="button"
-          onClick={() => window.open("/simulate", "_blank")}
+          onClick={() => window.open("/simulation", "_blank")}
           className="shrink-0 inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-[var(--brand-coral)] text-white text-sm font-semibold hover:brightness-95 transition-[filter]"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">

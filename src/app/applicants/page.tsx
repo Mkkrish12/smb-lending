@@ -1,20 +1,9 @@
 import { listApplicantsFromDb } from "@/lib/applicantQueries";
-import { getSeedApplicants } from "@/lib/seed";
-import { isSupabaseConfigured } from "@/lib/env";
 import ApplicantTable from "@/components/applicants/ApplicantTable";
 import Link from "next/link";
 
 export default async function ApplicantsPage() {
-  let applicants = getSeedApplicants();
-
-  if (isSupabaseConfigured()) {
-    try {
-      const fromDb = await listApplicantsFromDb();
-      if (fromDb && fromDb.length > 0) applicants = fromDb;
-    } catch {
-      // fall through to seed
-    }
-  }
+  const applicants = (await listApplicantsFromDb()) ?? [];
 
   const avgReadiness = applicants.length
     ? Math.round(applicants.reduce((s, a) => s + a.readiness_score, 0) / applicants.length)
@@ -34,7 +23,7 @@ export default async function ApplicantsPage() {
           </p>
         </div>
         <Link
-          href="/simulate"
+          href="/simulation"
           className="inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-[var(--brand-coral)] text-white text-sm font-semibold hover:brightness-95 transition-[filter] shrink-0"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">

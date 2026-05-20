@@ -1,4 +1,4 @@
-import { deriveDeclineTargets } from "./fundwellCriteria";
+import { deriveDeclineTargets } from "./lemuriaCriteria";
 import { calculateReadinessScore, isReadyScore } from "./scoring";
 import type { DeclineDetailsStored } from "./types";
 
@@ -70,7 +70,7 @@ function buildGaps(input: {
 }
 
 /**
- * Single source for Vapi tools and UI: Fundwell-style targets + same readiness weights as the app.
+ * Single source for Vapi tools and UI: Lemuria-style targets + same readiness weights as the app.
  */
 export function evaluateLendingEligibility(raw: EligibilityInput): EligibilityResult {
   const decline_reason = (raw.decline_reason ?? "Incomplete Documentation").trim();
@@ -111,7 +111,7 @@ export function evaluateLendingEligibility(raw: EligibilityInput): EligibilityRe
   );
 
   const summary = eligible
-    ? `Readiness is ${readiness_score}%. This lead meets the typical Fundwell-network bar to re-apply (≥85%). Lead with a clear re-apply CTA.`
+    ? `Readiness is ${readiness_score}%. This lead meets the typical Lemuria-network bar to re-apply (≥85%). Lead with a clear re-apply CTA.`
     : `Readiness is ${readiness_score}%. Below the 85% re-apply threshold — continue nurture and focus on: ${gaps[0] ?? "core metrics"}.`;
 
   return {

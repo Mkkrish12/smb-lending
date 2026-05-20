@@ -52,7 +52,7 @@ export function maybePromoteToReady(
   stage: ApplicantStage,
   score: number
 ): ApplicantStage {
-  if (stage === "won") return stage;
+  if (stage === "won" || stage === "recovered" || stage === "closed_lost") return stage;
   if (score >= READY_THRESHOLD) return "ready";
   return stage;
 }

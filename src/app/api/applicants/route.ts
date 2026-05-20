@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { listApplicantsFromDb } from "@/lib/applicantQueries";
-import { getSeedApplicants } from "@/lib/seed";
-import { deriveDeclineTargets } from "@/lib/fundwellCriteria";
+import { deriveDeclineTargets } from "@/lib/lemuriaCriteria";
 import { calculateReadinessScore, maybePromoteToReady } from "@/lib/scoring";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import type { ApplicantStage } from "@/lib/types";
@@ -9,20 +8,13 @@ import type { ApplicantStage } from "@/lib/types";
 export async function GET() {
   try {
     const fromDb = await listApplicantsFromDb();
-    // Use live DB only when it actually has data; otherwise always show seed so the demo looks alive.
-    if (fromDb && fromDb.length > 0) {
-      return NextResponse.json({ applicants: fromDb, source: "supabase" as const });
-    }
     return NextResponse.json({
-      applicants: getSeedApplicants(),
-      source: "seed" as const,
+      applicants: fromDb ?? [],
+      source: "supabase" as const,
     });
   } catch (e) {
-    // If Supabase query fails (e.g. table not yet created), fall back to seed silently.
-    return NextResponse.json({
-      applicants: getSeedApplicants(),
-      source: "seed" as const,
-    });
+    const message = e instanceof Error ? e.message : "Failed to load applicants";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
@@ -78,11 +70,17 @@ export async function POST(req: Request) {
   });
 
   const stages: ApplicantStage[] = [
+    "new",
+    "advanced",
+    "needs_info",
+    "hold",
     "declined",
     "nurture_30",
     "nurture_60",
     "ready",
+    "recovered",
     "won",
+    "closed_lost",
   ];
   const requested =
     typeof body.stage === "string" && stages.includes(body.stage as ApplicantStage)

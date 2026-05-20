@@ -30,11 +30,17 @@ const stageColors: Record<
   Applicant["stage"],
   { solid: string; rgb: string; text: string }
 > = {
+  new: { solid: "var(--stage-new)", rgb: "158,149,137", text: "var(--brand-navy)" },
+  advanced: { solid: "var(--stage-ready)", rgb: "0,200,150", text: "var(--brand-navy)" },
+  needs_info: { solid: "var(--stage-new)", rgb: "108,99,255", text: "var(--brand-navy)" },
+  hold: { solid: "var(--stage-30)", rgb: "245,166,35", text: "var(--brand-navy)" },
   declined: { solid: "var(--stage-new)", rgb: "108,99,255", text: "var(--brand-navy)" },
   nurture_30: { solid: "var(--stage-30)", rgb: "245,166,35", text: "var(--brand-navy)" },
   nurture_60: { solid: "var(--stage-60)", rgb: "255,107,74", text: "var(--brand-navy)" },
   ready: { solid: "var(--stage-ready)", rgb: "0,200,150", text: "var(--brand-navy)" },
+  recovered: { solid: "var(--stage-ready)", rgb: "0,200,150", text: "var(--brand-navy)" },
   won: { solid: "var(--stage-won)", rgb: "15,31,61", text: "var(--brand-cream)" },
+  closed_lost: { solid: "var(--stage-won)", rgb: "15,31,61", text: "var(--brand-cream)" },
 };
 
 export default function ApplicantCard({

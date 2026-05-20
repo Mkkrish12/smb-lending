@@ -62,7 +62,7 @@ export default function DeclineBreakdown({ applicant }: { applicant: Applicant }
         Decline breakdown
       </h2>
       <p className="mt-1 text-xs text-[var(--brand-muted)]">
-        Progress toward Fundwell-style typical thresholds (ranges, not single cutoffs).
+        Progress toward Lemuria-style typical thresholds (ranges, not single cutoffs).
       </p>
       <div className="mt-2">
         <MetricRow

@@ -40,7 +40,7 @@ function fallbackResult(input: RecoveryAgentInput): RecoveryAgentResult {
   const steps: ImprovementPlanStep[] = [
     {
       title: "Stabilize monthly revenue",
-      detail: `Work toward consistent deposits that show roughly $${(input.revenue_target ?? 10000).toLocaleString()}+ average monthly revenue (Fundwell-network typical floor is often around $10k+).`,
+      detail: `Work toward consistent deposits that show roughly $${(input.revenue_target ?? 10000).toLocaleString()}+ average monthly revenue (Lemuria-network typical floor is often around $10k+).`,
       icon_hint: "📈",
     },
     {
@@ -55,11 +55,11 @@ function fallbackResult(input: RecoveryAgentInput): RecoveryAgentResult {
       icon_hint: "📄",
     },
   ];
-  const msg = `Hi — this is Fundwell. We weren’t able to approve ${input.business_name} yet, but this is usually fixable. Your primary flag was “${input.decline_reason}.” The most realistic path for you right now looks like a ${bucket}: fast, flexible, founder-friendly capital without giving up equity.
+  const msg = `Hi — this is Lemuria. We weren’t able to approve ${input.business_name} yet, but this is usually fixable. Your primary flag was “${input.decline_reason}.” The most realistic path for you right now looks like a ${bucket}: fast, flexible, founder-friendly capital without giving up equity.
 
-Here’s the plain-English version: you’re at about ${input.readiness_score}% readiness versus typical Fundwell-network thresholds (revenue ~$${(input.revenue_target ?? 10000).toLocaleString()}/mo target for this scenario, credit moving toward ~${input.credit_target ?? 525}+, and time-in-business toward ~${input.months_target ?? 12}+ months where relevant).
+Here’s the plain-English version: you’re at about ${input.readiness_score}% readiness versus typical Lemuria-network thresholds (revenue ~$${(input.revenue_target ?? 10000).toLocaleString()}/mo target for this scenario, credit moving toward ~${input.credit_target ?? 525}+, and time-in-business toward ~${input.months_target ?? 12}+ months where relevant).
 
-If you want the speed advantage Fundwell is built for: decisions are often within hours, and funding can often hit your account within ~24 hours of approval when you qualify — with transparent trade-offs vs. slower bank options.
+If you want the speed advantage Lemuria is built for: decisions are often within hours, and funding can often hit your account within ~24 hours of approval when you qualify — with transparent trade-offs vs. slower bank options.
 
 Come back ${input.nudgeKind === "decline_day0" ? "in about 3–4 months" : "once you’ve made progress on the steps below"} and we’ll re-check.`;
   return {

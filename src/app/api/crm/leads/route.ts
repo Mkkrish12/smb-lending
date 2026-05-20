@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
-import { CRM_SEED_LEADS, getCRMMetrics } from "@/lib/crm-seed";
+import { getCRMMetrics } from "@/lib/crm-seed";
+import { listCRMLeadsFromDb } from "@/lib/crmData";
 
 export async function GET() {
-  // Always return seed data — real Supabase join would require additional columns
-  // not yet present. Seed provides a fully populated demo.
-  const metrics = getCRMMetrics(CRM_SEED_LEADS);
-  return NextResponse.json({ leads: CRM_SEED_LEADS, metrics, total: CRM_SEED_LEADS.length });
+  try {
+    const leads = await listCRMLeadsFromDb();
+    const metrics = getCRMMetrics(leads);
+    return NextResponse.json({ leads, metrics, total: leads.length });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Failed to load CRM leads";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
 }

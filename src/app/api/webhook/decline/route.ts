@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { runRecoveryAgent } from "@/lib/agent/runRecoveryAgent";
 import { addDaysIso } from "@/lib/dates";
-import { deriveDeclineTargets } from "@/lib/fundwellCriteria";
+import { deriveDeclineTargets } from "@/lib/lemuriaCriteria";
 import { fireN8nWebhook } from "@/lib/n8n";
 import { calculateReadinessScore, maybePromoteToReady } from "@/lib/scoring";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";

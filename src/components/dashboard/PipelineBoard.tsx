@@ -23,11 +23,17 @@ const stageMeta: Array<{
   title: string;
   colorVar: string;
 }> = [
+  { stage: "new", title: "New", colorVar: "var(--stage-new)" },
+  { stage: "needs_info", title: "Needs Info", colorVar: "var(--stage-new)" },
+  { stage: "hold", title: "Hold", colorVar: "var(--stage-30)" },
   { stage: "declined", title: "Just Declined", colorVar: "var(--stage-new)" },
   { stage: "nurture_30", title: "30-Day Nurture", colorVar: "var(--stage-30)" },
   { stage: "nurture_60", title: "60-Day Check-in", colorVar: "var(--stage-60)" },
+  { stage: "advanced", title: "Advanced", colorVar: "var(--stage-ready)" },
   { stage: "ready", title: "Ready to Re-apply", colorVar: "var(--stage-ready)" },
+  { stage: "recovered", title: "Recovered", colorVar: "var(--stage-ready)" },
   { stage: "won", title: "Re-funded", colorVar: "var(--stage-won)" },
+  { stage: "closed_lost", title: "Closed Lost", colorVar: "var(--stage-won)" },
 ];
 
 function EmptyIllustration({ label }: { label: string }) {
@@ -77,8 +83,9 @@ function Column({
   return (
     <section
       ref={setNodeRef}
-      className="w-[280px] shrink-0 flex flex-col border border-[var(--brand-slate)] rounded-2xl bg-white/70"
+      className="w-[280px] min-w-[240px] max-w-[300px] shrink-0 flex flex-col border border-[var(--brand-slate)] rounded-2xl bg-white/70"
       style={{
+        height: "100%",
         boxShadow: "0 2px 12px rgba(15,31,61,0.04)",
         outline: isOver ? `2px solid ${colorVar}` : "none",
         outlineOffset: "-2px",
@@ -86,22 +93,24 @@ function Column({
       }}
       aria-label={`${title} column`}
     >
-      <header className="p-4 flex items-start gap-3">
+      {/* Fixed column header */}
+      <header className="p-4 flex items-start gap-3 shrink-0 border-b border-[var(--brand-slate)]">
         <div
-          className="h-3.5 w-3.5 rounded-full mt-1"
+          className="h-3.5 w-3.5 rounded-full mt-1 shrink-0"
           style={{ backgroundColor: colorVar }}
         />
-        <div className="min-w-0">
-          <div className="font-display font-bold text-[var(--brand-navy)] leading-tight">
+        <div className="min-w-0 flex-1">
+          <div className="font-display font-bold text-[var(--brand-navy)] leading-tight truncate">
             {title}
           </div>
-          <div className="mt-2 inline-flex items-center rounded-full bg-[rgba(232,228,221,0.7)] px-2 py-1 text-xs font-semibold text-[var(--brand-muted)]">
-            {items.length} in stage
+          <div className="mt-1.5 inline-flex items-center rounded-full bg-[rgba(232,228,221,0.7)] px-2 py-0.5 text-xs font-semibold text-[var(--brand-muted)]">
+            {items.length}
           </div>
         </div>
       </header>
 
-      <div className="px-4 pb-4 flex-1">
+      {/* Scrollable card area */}
+      <div className="pipeline-column-scroll flex-1 overflow-y-auto px-3 py-3">
         {items.length === 0 ? (
           <EmptyIllustration label="No applicants here yet" />
         ) : (
@@ -109,11 +118,12 @@ function Column({
         )}
       </div>
 
-      <div className="px-4 pb-4">
+      {/* Fixed footer */}
+      <div className="px-3 pb-3 pt-2 shrink-0 border-t border-[var(--brand-slate)]">
         <button
           type="button"
           onClick={() => toast.message(`Add manually to ${title} (demo).`)}
-          className="w-full h-10 rounded-xl border border-[var(--brand-slate)] text-sm font-semibold text-[var(--brand-navy)] hover:bg-[rgba(15,31,61,0.03)] transition-colors"
+          className="w-full h-9 rounded-xl border border-[var(--brand-slate)] text-xs font-semibold text-[var(--brand-navy)] hover:bg-[rgba(15,31,61,0.03)] transition-colors"
         >
           Add manually
         </button>
@@ -192,7 +202,10 @@ export default function PipelineBoard({
       collisionDetection={closestCorners}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex gap-4 overflow-x-auto pb-2">
+      <div
+        className="flex gap-3 overflow-x-auto"
+        style={{ height: "calc(100vh - 260px)", minHeight: 420 }}
+      >
         {stageMeta.map((col) => {
           const colItems = items
             .filter((a) => a.stage === col.stage)

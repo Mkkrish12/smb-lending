@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
-import { CRM_SEED_LEADS, getUpcoming30Days } from "@/lib/crm-seed";
+import { getUpcoming30Days } from "@/lib/crm-seed";
+import { listCRMLeadsFromDb } from "@/lib/crmData";
 
 export async function GET() {
-  const upcoming = getUpcoming30Days(CRM_SEED_LEADS);
-  return NextResponse.json(upcoming);
+  try {
+    const leads = await listCRMLeadsFromDb();
+    const upcoming = getUpcoming30Days(leads);
+    return NextResponse.json(upcoming);
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Failed to load upcoming actions";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
 }

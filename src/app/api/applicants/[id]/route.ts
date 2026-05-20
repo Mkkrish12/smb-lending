@@ -5,11 +5,17 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import type { ApplicantStage, DeclineDetailsStored } from "@/lib/types";
 
 const STAGES: ApplicantStage[] = [
+  "new",
+  "advanced",
+  "needs_info",
+  "hold",
   "declined",
   "nurture_30",
   "nurture_60",
   "ready",
+  "recovered",
   "won",
+  "closed_lost",
 ];
 
 export async function GET(

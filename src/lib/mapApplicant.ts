@@ -20,11 +20,17 @@ export type DeclinedApplicantRow = {
 };
 
 const STAGES: ApplicantStage[] = [
+  "new",
+  "advanced",
+  "needs_info",
+  "hold",
   "declined",
   "nurture_30",
   "nurture_60",
   "ready",
+  "recovered",
   "won",
+  "closed_lost",
 ];
 
 function asStage(s: string): ApplicantStage {

@@ -3,6 +3,14 @@ import type { RecoveryNudgeKind } from "./agent/types";
 
 export function mapStageToNudgeKind(stage: ApplicantStage): RecoveryNudgeKind {
   switch (stage) {
+    case "new":
+      return "decline_day0";
+    case "advanced":
+      return "ready_cta";
+    case "needs_info":
+      return "nurture_30";
+    case "hold":
+      return "nurture_60";
     case "declined":
       return "nurture_30";
     case "nurture_30":
@@ -11,8 +19,12 @@ export function mapStageToNudgeKind(stage: ApplicantStage): RecoveryNudgeKind {
       return "nurture_60";
     case "ready":
       return "ready_cta";
+    case "recovered":
+      return "won_congrats";
     case "won":
       return "won_congrats";
+    case "closed_lost":
+      return "nurture_60";
     default:
       return "nurture_30";
   }
@@ -32,27 +44,27 @@ export function resolveRecoveryNudgeKind(input: {
   const { stage, newStage, agentMessageCount, nextContactAt, daysInPipeline } =
     input;
 
-  if (newStage === "won" || stage === "won") return "won_congrats";
-  if (newStage === "ready" || stage === "ready") return "ready_cta";
+  if (newStage === "won" || stage === "won" || newStage === "recovered" || stage === "recovered") return "won_congrats";
+  if (newStage === "ready" || stage === "ready" || newStage === "advanced" || stage === "advanced") return "ready_cta";
 
   const nextDue =
     nextContactAt != null && nextContactAt !== ""
       ? new Date(nextContactAt).getTime() <= Date.now()
       : false;
 
-  if (stage === "declined") {
+  if (stage === "new" || stage === "declined") {
     if (agentMessageCount === 0) return "decline_day0";
     if (nextDue || daysInPipeline >= 30) return "nurture_30";
     return "nurture_30";
   }
 
-  if (stage === "nurture_30") {
+  if (stage === "needs_info" || stage === "nurture_30") {
     if (daysInPipeline >= 60 || agentMessageCount >= 3) return "nurture_60";
     if (nextDue) return "nurture_30";
     return "nurture_30";
   }
 
-  if (stage === "nurture_60") {
+  if (stage === "hold" || stage === "nurture_60" || stage === "closed_lost") {
     return "nurture_60";
   }
 
